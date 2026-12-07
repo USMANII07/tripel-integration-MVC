@@ -1,39 +1,576 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080d20"><title>VECTORFLOW 3D — Triple Integration Calculator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/visualization.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'global'}};</script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-</head>
-<body>
-  <header class="topbar"><a class="brand" href="#home"><span class="brand-mark">∭</span><span>VECTORFLOW <b>3D</b></span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button><nav id="nav"><a href="#home">Home</a><a href="#calculator">Calculator</a><a href="#visualization">3D Visualization</a><a href="#examples">Examples</a><a href="#about">About Project</a></nav><a class="top-cta" href="#calculator">Open calculator <span>↗</span></a></header>
-  <main>
-    <section class="hero" id="home"><div class="hero-copy"><div class="eyebrow"><i></i> MULTIVARIABLE CALCULUS · INTERACTIVE LAB</div><h1>See volume<br>in <em>three dimensions.</em></h1><p>Explore triple integrals through real numerical computation, step-by-step mathematics, and interactive 3D geometry.</p><div class="hero-actions"><a class="button primary" href="#calculator">Start calculating <span>→</span></a><a class="text-link" href="#examples">Explore examples <span>↓</span></a></div><div class="hero-meta"><span><b>01</b> Define a region</span><span><b>02</b> Integrate numerically</span><span><b>03</b> Explore in 3D</span></div></div><div class="hero-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-cube">∭</div><div class="float-tag tag-one">dV = r dz dr dθ</div><div class="float-tag tag-two">V = 141.3717 cm³</div><div class="art-axis axis-x">x</div><div class="art-axis axis-y">y</div><div class="art-axis axis-z">z</div></div></section>
-    <section class="strip"><div><strong>5</strong><span>region presets</span></div><div><strong>3</strong><span>coordinate systems</span></div><div><strong>1</strong><span>consistent calculation engine</span></div><div class="strip-note">Built for learning multivariable calculus <span>✳</span></div></section>
-    <section class="section calculator-section" id="calculator"><div class="section-heading"><div><div class="eyebrow">CALCULATION WORKSPACE</div><h2>Define your region</h2><p>Choose coordinates, enter bounds, and calculate the volume enclosed by your region.</p></div><div class="precision-pill"><i></i> Numerical engine ready</div></div>
-      <div class="workspace"><div class="form-card glass"><div class="card-title"><span class="step">01</span><div><h3>Region setup</h3><p>Choose a preset or define a custom region.</p></div></div>
-        <div class="field-row"><label>Shape type<select id="shape"><option value="cylinder">Cylinder</option><option value="sphere">Sphere</option><option value="cone">Cone</option><option value="paraboloid">Paraboloid</option><option value="custom">Custom region</option></select></label><label>Coordinates<select id="coords"><option value="cylindrical">Cylindrical (r, θ, z)</option><option value="cartesian">Cartesian (x, y, z)</option><option value="spherical">Spherical (ρ, θ, φ)</option></select></label></div>
-        <label class="full-label">Region description / surface <span class="hint" title="Supported expressions use math.js syntax and variables appropriate to your coordinate system.">ⓘ</span><input id="equation" value="z = 5" autocomplete="off"><small id="equation-help">Cylindrical region: z runs between the lower and upper surfaces below.</small></label>
-        <div id="bounds" class="bounds-grid"></div>
-        <div class="field-row"><label>Units<input id="units" value="cm" maxlength="12"></label><label>Integration resolution<select id="resolution"><option value="12">Fast (12 panels / axis)</option><option value="20">Balanced (20 panels / axis)</option><option value="32">High (32 panels / axis)</option><option value="64" selected>Very high (64 panels / axis)</option></select></label></div>
-        <div class="form-actions"><button class="button primary" id="calculate">Calculate volume <span>∭</span></button><button class="button secondary" id="reset">Reset</button></div><div id="error" class="error" role="alert"></div><div id="loading" class="loading"><i></i> Integrating region…</div>
-        <div class="formula-note"><span>JACOBIAN</span><b id="jacobian-label">dV = r dz dr dθ</b><small>Coordinate transformations are included automatically.</small></div>
-      </div>
-      <div class="result-column"><div class="result-card glass"><div class="result-top"><div><span class="result-label">CALCULATED VOLUME</span><h3 id="volume">—</h3><span id="volume-units">Set up a region to begin</span></div><div class="result-icon">∭</div></div><div class="result-footer"><span class="approx-tag">NUMERICAL APPROXIMATION</span><span id="precision-text">Composite Simpson’s rule</span></div></div>
-      <div class="solution-card glass"><div class="card-title"><span class="step">02</span><div><h3>Solution steps</h3><p>How this result was obtained.</p></div><div class="solution-tools"><button id="copy" title="Copy solution">▢</button><button id="pdf" title="Download solution PDF">↓ PDF</button></div></div><div id="solution" class="solution-content"><p class="empty-state">Your derivation will appear here after calculation.</p></div></div>
-      <div class="history-card glass"><div class="history-heading"><h3>Recent calculations</h3><button id="clear-history">Clear history</button></div><div id="history-list"><p class="empty-state">No calculations saved yet.</p></div></div></div></div>
-    </section>
-    <section class="section visualization-section" id="visualization"><div class="section-heading"><div><div class="eyebrow">INTERACTIVE VISUALIZATION</div><h2>Explore the geometry</h2><p>Inspect the complete solid. Drag to orbit, scroll to zoom, and right-drag to pan.</p></div><div class="viz-controls"><label>Color <input id="color" type="color" value="#8b6cff"></label><button id="toggle-axes" class="button secondary small">Hide axes</button><button id="reset-camera" class="button secondary small">Reset camera</button><button data-view="front" class="button secondary small view-button">Front</button><button data-view="top" class="button secondary small view-button">Top</button><button data-view="side" class="button secondary small view-button">Side</button><button data-view="iso" class="button secondary small view-button">Isometric</button><button id="fullscreen" class="button secondary small">Fullscreen ⛶</button><button id="presentation" class="button primary small">Presentation mode</button></div></div><div class="stage-shell glass" id="stage-shell"><div id="presentation-info" class="presentation-info"><span id="present-shape">Cylinder</span><b id="present-volume">141.3717 cm³</b><button id="presentation-exit" class="presentation-exit">Exit presentation ✕</button></div><div id="three-canvas" aria-label="Interactive 3D volume visualization"></div></div><div class="plot-card glass cross-section-card"><div class="plot-heading"><b>2D CROSS-SECTIONS</b><select id="plane"><option value="xy">XY plane</option><option value="xz">XZ plane</option><option value="yz">YZ plane</option></select></div><div id="plot2d"></div></div></section>
-    <section class="section examples-section" id="examples"><div class="section-heading"><div><div class="eyebrow">START WITH A PRESET</div><h2>Four classic solids</h2><p>Load any example into the calculator and inspect its working derivation.</p></div></div><div class="example-grid"><article class="example-card glass"><span class="example-number">01</span><div class="mini-shape cylinder-shape"></div><h3>Right cylinder</h3><p>Radius 3 cm · height 5 cm</p><div class="example-math">V = 45π ≈ 141.3717 cm³</div><button data-example="cylinder" class="load-example">Load example <span>→</span></button></article><article class="example-card glass"><span class="example-number">02</span><div class="mini-shape sphere-shape"></div><h3>Sphere</h3><p>Radius 3 cm</p><div class="example-math">V = 36π ≈ 113.0973 cm³</div><button data-example="sphere" class="load-example">Load example <span>→</span></button></article><article class="example-card glass"><span class="example-number">03</span><div class="mini-shape cone-shape"></div><h3>Right cone</h3><p>Radius 3 cm · height 5 cm</p><div class="example-math">V = 15π ≈ 47.1239 cm³</div><button data-example="cone" class="load-example">Load example <span>→</span></button></article><article class="example-card glass"><span class="example-number">04</span><div class="mini-shape paraboloid-shape"></div><h3>Paraboloid cap</h3><p>z = r² · bounded by z = 4</p><div class="example-math">V = 8π ≈ 25.1327 cm³</div><button data-example="paraboloid" class="load-example">Load example <span>→</span></button></article></div></section>
-    <section class="formula-section"><div><div class="eyebrow">THE MATHEMATICS</div><h2>One region. Three coordinate systems.</h2><p>Choose the coordinate system that matches the geometry. The Jacobian converts the differential volume element so the integral measures actual space.</p></div><div class="formula-grid"><div class="formula-card"><span>CARTESIAN</span><b>∭<sub>R</sub> 1 dz dy dx</b><small>dV = dx dy dz</small></div><div class="formula-card active"><span>CYLINDRICAL</span><b>∭<sub>R</sub> r dz dr dθ</b><small>dV = r dz dr dθ</small></div><div class="formula-card"><span>SPHERICAL</span><b>∭<sub>R</sub> ρ² sin φ dρ dφ dθ</b><small>dV = ρ² sin φ dρ dφ dθ</small></div></div></section>
-    <section class="section about-section" id="about"><div class="about-copy"><div class="eyebrow">ABOUT THE PROJECT</div><h2>Calculus you can see.</h2><p>Triple integration is used to calculate volumes of three-dimensional regions. VECTORFLOW 3D combines mathematical computation with interactive visualization to help students understand how integration limits define a solid and how its volume is accumulated.</p><div class="about-columns"><div><h3>Objectives</h3><ul><li>Calculate volumes numerically</li><li>Visualize bounded 3D regions</li><li>Show integration limits and steps</li><li>Build intuition for multivariable calculus</li></ul></div><div><h3>Applications</h3><ul><li>Engineering and construction</li><li>Tank and container capacity</li><li>Manufacturing and modeling</li></ul></div></div></div><div class="team-card glass"><div class="eyebrow">PROJECT TEAM</div><h3>Multivariable Calculus</h3><p>Software-based interactive application</p><div class="member"><span>MA</span><div><b>Muhammad Usman Ali</b><small>F25BSE040</small></div></div><div class="member"><span>WT</span><div><b>Syed Wasi Termizi</b><small>F25BSE045</small></div></div><div class="team-foot">Selected bounded regions · Browser-based computing</div></div></section>
-  </main><footer><a class="brand" href="#home"><span class="brand-mark">∭</span><span>VECTORFLOW <b>3D</b></span></a><span>Built for understanding volume, one differential at a time.</span><a href="#home">Back to top ↑</a></footer>
-  <script type="module" src="js/main.js"></script>
-</body></html>
+    <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d20">
+        <title>VECTORFLOW 3D — Triple Integration Calculator
+        </title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/visualization.css"><link rel="stylesheet" href="css/swimming-pool.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'global'}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <link rel="stylesheet" href="css/scanner.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
+    <body>
+        <header class="topbar"><a class="brand" href="#home"><span class="brand-mark">∭</span><span>VECTORFLOW <b>3D</b></span></a><button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+            <nav id="nav"><a href="#home">Home</a><a href="#calculator">Calculator</a><a href="#visualization">3D Visualization</a><a href="#pool-simulator">Pool Simulator</a><a href="#examples">Examples</a><a href="#about">About Project</a>
+                <a href="#scanner">3D Object Scanner</a>
+            </nav><a class="top-cta" href="#calculator">Open calculator <span>↗</span></a>
+        </header>
+        <main>
+            <section class="hero" id="home">
+                <div class="hero-copy">
+                    <div class="eyebrow"><i></i>MULTIVARIABLE CALCULUS · INTERACTIVE LAB
+                    </div>
+                    <h1>See volume<br>in <em>three dimensions.</em>
+                    </h1>
+                    <p>Explore triple integrals through real numerical computation, step-by-step mathematics, and interactive 3D geometry.
+                    </p>
+                    <div class="hero-actions"><a class="button primary" href="#calculator">Start calculating <span>→</span></a><a class="text-link" href="#examples">Explore examples <span>↓</span></a>
+                    </div>
+                    <div class="hero-meta"><span><b>01</b> Define a region</span><span><b>02</b> Integrate numerically</span><span><b>03</b> Explore in 3D</span>
+                    </div>
+                </div>
+                <div class="hero-art">
+                    <div class="orbit orbit-a">
+                    </div>
+                    <div class="orbit orbit-b">
+                    </div>
+                    <div class="hero-cube">∭
+                    </div>
+                    <div class="float-tag tag-one">dV = r dz dr dθ
+                    </div>
+                    <div class="float-tag tag-two">V = 141.3717 cm³
+                    </div>
+                    <div class="art-axis axis-x">x
+                    </div>
+                    <div class="art-axis axis-y">y
+                    </div>
+                    <div class="art-axis axis-z">z
+                    </div>
+                </div>
+            </section>
+            <section class="strip">
+                <div><strong>5</strong><span>region presets</span>
+                </div>
+                <div><strong>3</strong><span>coordinate systems</span>
+                </div>
+                <div><strong>1</strong><span>consistent calculation engine</span>
+                </div>
+                <div class="strip-note">Built for learning multivariable calculus <span>✳</span>
+                </div>
+            </section>
+            <section class="section calculator-section" id="calculator">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">CALCULATION WORKSPACE
+                        </div>
+                        <h2>Define your region
+                        </h2>
+                        <p>Choose coordinates, enter bounds, and calculate the volume enclosed by your region.
+                        </p>
+                    </div>
+                    <div class="precision-pill"><i></i>Numerical engine ready
+                    </div>
+                </div>
+                <div class="workspace">
+                    <div class="form-card glass">
+                        <div class="card-title"><span class="step">01</span>
+                            <div>
+                                <h3>Region setup
+                                </h3>
+                                <p>Choose a preset or define a custom region.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="field-row"><label>Shape type<select id="shape">
+                                    <option value="cylinder">Cylinder
+                                    </option>
+                                    <option value="sphere">Sphere
+                                    </option>
+                                    <option value="cone">Cone
+                                    </option>
+                                    <option value="paraboloid">Paraboloid
+                                    </option>
+                                    <option value="custom">Custom region
+                                    </option></select></label><label>Coordinates<select id="coords">
+                                    <option value="cylindrical">Cylindrical (r, θ, z)
+                                    </option>
+                                    <option value="cartesian">Cartesian (x, y, z)
+                                    </option>
+                                    <option value="spherical">Spherical (ρ, θ, φ)
+                                    </option></select></label>
+                        </div><label class="full-label">Region description / surface <span class="hint" title="Supported expressions use math.js syntax and variables appropriate to your coordinate system.">ⓘ</span><input id="equation" value="z = 5" autocomplete="off"><small id="equation-help">Cylindrical region: z runs between the lower and upper surfaces below.</small></label>
+                        <div id="bounds" class="bounds-grid">
+                        </div>
+                        <div class="field-row"><label>Units<input id="units" value="cm" maxlength="12"></label><label>Integration resolution<select id="resolution">
+                                    <option value="12">Fast (12 panels / axis)
+                                    </option>
+                                    <option value="20">Balanced (20 panels / axis)
+                                    </option>
+                                    <option value="32">High (32 panels / axis)
+                                    </option>
+                                    <option value="64" selected>Very high (64 panels / axis)
+                                    </option></select></label>
+                        </div>
+                        <div class="form-actions"><button class="button primary" id="calculate">Calculate volume <span>∭</span></button><button class="button secondary" id="reset">Reset</button>
+                        </div>
+                        <div id="error" class="error" role="alert">
+                        </div>
+                        <div id="loading" class="loading"><i></i>Integrating region…
+                        </div>
+                        <div class="formula-note"><span>JACOBIAN</span><b id="jacobian-label">dV = r dz dr dθ</b><small>Coordinate transformations are included automatically.</small>
+                        </div>
+                    </div>
+                    <div class="result-column">
+                        <div class="result-card glass">
+                            <div class="result-top">
+                                <div><span class="result-label">CALCULATED VOLUME</span>
+                                    <h3 id="volume">—
+                                    </h3><span id="volume-units">Set up a region to begin</span>
+                                </div>
+                                <div class="result-icon">∭
+                                </div>
+                            </div>
+                            <div class="result-footer"><span class="approx-tag">NUMERICAL APPROXIMATION</span><span id="precision-text">Composite Simpson’s rule</span>
+                            </div>
+                        </div>
+                        <div class="solution-card glass">
+                            <div class="card-title"><span class="step">02</span>
+                                <div>
+                                    <h3>Solution steps
+                                    </h3>
+                                    <p>How this result was obtained.
+                                    </p>
+                                </div>
+                                <div class="solution-tools"><button id="copy" title="Copy solution">▢</button><button id="pdf" title="Download solution PDF">↓ PDF</button>
+                                </div>
+                            </div>
+                            <div id="solution" class="solution-content">
+                                <p class="empty-state">Your derivation will appear here after calculation.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="history-card glass">
+                            <div class="history-heading">
+                                <h3>Recent calculations
+                                </h3><button id="clear-history">Clear history</button>
+                            </div>
+                            <div id="history-list">
+                                <p class="empty-state">No calculations saved yet.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Swimming pool dimensions, geometry, and integral workspace. -->
+            <section class="section pool-section" id="pool-simulator">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">REAL-WORLD TRIPLE INTEGRATION
+                        </div>
+                        <h2>Swimming Pool Dimension Simulator
+                        </h2>
+                        <p>Real-time 3D geometry &amp;triple integration. Adjust a dimension to explore its effect on volume.
+                        </p>
+                    </div>
+                    <div class="pool-live"><i></i>LIVE SIMULATION
+                    </div>
+                </div>
+                <div class="pool-layout">
+                    <aside class="pool-controls glass" aria-label="Swimming pool controls">
+                        <div class="pool-panel-title"><span class="step">01</span>
+                            <div>
+                                <h3>Pool dimensions
+                                </h3>
+                                <p>Set each dimension in metres.
+                                </p>
+                            </div>
+                        </div>
+                        <div id="pool-dimensions">
+                        </div>
+                        <section class="pool-image-reference" aria-labelledby="pool-image-title">
+                            <div class="pool-image-heading">
+                                <h3 id="pool-image-title">3D Image Reference</h3>
+                                <p>Choose or capture a photo. It stays on this device and appears as a movable plane in the pool scene.</p>
+                            </div>
+                            <input id="pool-image-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+                            <div class="pool-image-actions">
+                                <button type="button" id="pool-image-upload">Upload image</button>
+                                <button type="button" id="pool-camera-open">Open camera</button>
+                            </div>
+                            <div id="pool-camera-panel" class="pool-camera-panel" hidden>
+                                <video id="pool-camera-video" autoplay playsinline muted></video>
+                                <div class="pool-image-actions">
+                                    <button type="button" id="pool-camera-switch">Switch camera</button>
+                                    <button type="button" id="pool-camera-capture">Capture photo</button>
+                                    <button type="button" id="pool-camera-close">Close camera</button>
+                                </div>
+                            </div>
+                            <p id="pool-image-message" class="pool-image-message" role="status" aria-live="polite">JPG, PNG, or WEBP. Use the controls below to place the reference beside the pool.</p>
+                            <div class="pool-image-preview-row">
+                                <img id="pool-image-preview" alt="Selected image preview" hidden>
+                                <div class="pool-image-actions">
+                                    <button type="button" id="pool-image-remove" disabled>Remove image</button>
+                                    <label class="pool-image-toggle"><input type="checkbox" id="pool-image-visible" checked disabled> Show image</label>
+                                </div>
+                            </div>
+                            <div class="pool-image-controls">
+                                <label>Horizontal position <input id="pool-image-x" type="range" min="-30" max="30" step="0.1" value="0" disabled></label>
+                                <label>Vertical position <input id="pool-image-z" type="range" min="0" max="20" step="0.1" value="1" disabled></label>
+                                <label>Rotation <input id="pool-image-rotation" type="range" min="-180" max="180" step="1" value="0" disabled></label>
+                                <label>Image scale <input id="pool-image-scale" type="range" min="0.25" max="8" step="0.05" value="1" disabled></label>
+                                <button type="button" id="pool-image-reset" disabled>Reset position</button>
+                            </div>
+                        </section>
+                        <div class="pool-presets"><b>QUICK PRESETS</b>
+                            <div><button data-preset="small">Residential Static</button><button data-preset="standard">Standard</button><button data-preset="large">Large</button><button data-preset="olympic">Olympic Pool</button>
+                            </div>
+                        </div>
+                        <div id="pool-specifications" class="pool-specifications" hidden aria-live="polite">
+                            <h4></h4>
+                            <table><thead><tr><th>Dimension / Spec</th><th>Measurement</th><th>Notes</th></tr></thead><tbody></tbody></table>
+                        </div>
+                        <div class="pool-view-tools" aria-label="Camera controls"><button data-pool-view="iso">Isometric</button><button data-pool-view="top">Top</button><button data-pool-view="front">Front</button><button data-pool-view="side">Side</button><button id="pool-reset-camera">Reset view</button><button id="pool-fullscreen">Fullscreen</button><button id="pool-present">Presentation</button>
+                        </div>
+                        <div class="pool-demo"><button id="pool-demo-start">Start demonstration</button>
+                            <div id="pool-demo-controls" hidden><button id="pool-demo-prev">Previous</button><span id="pool-demo-step">Step 1 of 5</span><button id="pool-demo-next">Next</button><button id="pool-demo-restart">Restart</button><button id="pool-demo-exit">Exit</button>
+                            </div>
+                            <p id="pool-demo-note">
+                            </p>
+                        </div>
+                        <div class="pool-mode-tools"><label for="pool-slices-toggle"><input type="checkbox" id="pool-slices-toggle">
+              Visual integration mode
+            </label><select id="pool-slice-axis" aria-label="Slice direction">
+                                <option value="x">X slices
+                                </option>
+                                <option value="y">Y slices
+                                </option>
+                                <option value="z">Z slices
+                                </option></select><input type="range" id="pool-slice-count" min="2" max="20" value="8" aria-label="Number of slices">
+                        </div>
+                        <div class="pool-compare"><b>COMPARE DIMENSIONS</b>
+                            <div class="pool-buttons"><button id="pool-save">Save current for comparison</button><button id="pool-clear-save">Reset comparison</button>
+                            </div>
+                            <div id="pool-compare-result" class="pool-compare-result">Save dimensions to compare.
+                            </div>
+                        </div>
+                    </aside>
+                    <div class="pool-visual-column">
+                        <div class="pool-stage glass" id="pool-stage">
+                            <div id="pool-canvas" aria-label="Interactive 3D swimming pool visualization">
+                            </div>
+                            <div class="pool-stage-tag"><span>VECTORFLOW / POOL LAB</span><b id="pool-stage-volume">100.0 m?</b>
+                            </div>
+                            <div class="pool-stage-hint">Drag to orbit. Scroll to zoom. Right-drag to pan.
+                            </div>
+                        </div>
+                        <div class="pool-stats" aria-label="Live pool statistics">
+                            <div><span>LENGTH</span><b id="pool-stat-length">10 m</b>
+                            </div>
+                            <div><span>WIDTH</span><b id="pool-stat-width">5 m</b>
+                            </div>
+                            <div><span>DEPTH</span><b id="pool-stat-depth">2 m</b>
+                            </div>
+                            <div class="pool-stat-volume"><span>TOTAL VOLUME</span><b id="pool-stat-volume">100 m?</b>
+                            </div>
+                            <div><span>CAPACITY</span><b id="pool-stat-litres">100,000 L</b>
+                            </div>
+                            <div><span>WATER AREA</span><b id="pool-stat-area">50 m?</b>
+                            </div>
+                        </div>
+                        <div class="pool-math glass">
+                            <div class="pool-math-heading">
+                                <div><span class="step">02</span>
+                                    <h3>Triple integral solution
+                                    </h3>
+                                </div><span>f(x,y,z) = 1</span>
+                            </div>
+                            <div class="pool-equation" id="pool-equation">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="section visualization-section" id="visualization">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">INTERACTIVE VISUALIZATION
+                        </div>
+                        <h2>Explore the geometry
+                        </h2>
+                        <p>Inspect the complete solid. Drag to orbit, scroll to zoom, and right-drag to pan.
+                        </p>
+                    </div>
+                    <div class="viz-controls"><label>Color <input id="color" type="color" value="#8b6cff"></label><button id="toggle-axes" class="button secondary small">Hide axes</button><button id="reset-camera" class="button secondary small">Reset camera</button><button data-view="front" class="button secondary small view-button">Front</button><button data-view="top" class="button secondary small view-button">Top</button><button data-view="side" class="button secondary small view-button">Side</button><button data-view="iso" class="button secondary small view-button">Isometric</button><button id="fullscreen" class="button secondary small">Fullscreen ⛶</button><button id="presentation" class="button primary small">Presentation mode</button>
+                    </div>
+                </div>
+                <div class="stage-shell glass" id="stage-shell">
+                    <div id="presentation-info" class="presentation-info"><span id="present-shape">Cylinder</span><b id="present-volume">141.3717 cm³</b><button id="presentation-exit" class="presentation-exit">Exit presentation ✕</button>
+                    </div>
+                    <div id="three-canvas" aria-label="Interactive 3D volume visualization">
+                    </div>
+                </div>
+                <div class="scanner-workspace" id="scanner">
+                    <section class="ai-camera-panel glass" aria-labelledby="ai-camera-title">
+                        <div class="ai-camera-heading">
+                            <div>
+                                <div class="eyebrow">AI IMAGE-TO-3D WORKSPACE</div>
+                                <h3 id="ai-camera-title">AI Camera to 3D</h3>
+                                <p>Capture a main photo, then optionally add extra angles. A single image cannot guarantee exact real-world dimensions; all uncalibrated measurements are relative estimates.</p>
+                            </div>
+                            <span class="ai-provider-tag">MESHY IMAGE TO 3D</span>
+                        </div>
+                        <div class="ai-camera-layout">
+                            <div class="ai-camera-capture glass">
+                                <div class="ai-camera-actions">
+                                    <button id="ai-camera-open" type="button">Open camera</button>
+                                    <button id="ai-camera-switch" type="button" hidden>Switch camera</button>
+                                    <button id="ai-torch" type="button" hidden>Torch</button>
+                                    <button id="ai-upload-open" type="button">Upload image(s)</button>
+                                    <button id="ai-capture" type="button" disabled>Capture main photo</button>
+                                    <button id="ai-skip-angles" type="button" hidden>Skip extra angles</button>
+                                    <button id="ai-retake" type="button" hidden>Retake photos</button>
+                                    <button id="ai-clear-images" type="button" hidden>Clear images</button>
+                                </div>
+                                <input id="ai-image-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+                                <div id="ai-camera-box" class="ai-camera-box" hidden>
+                                    <div id="ai-viewfinder" class="ai-viewfinder">
+                                        <video id="ai-camera-video" autoplay playsinline muted></video>
+                                        <div class="ai-framing-overlay"><span>Keep the whole object inside the box</span></div>
+                                        <button id="ai-focus-layer" type="button" aria-label="Tap to focus" hidden></button>
+                                        <span id="ai-focus-indicator" aria-hidden="true" hidden></span>
+                                    </div>
+                                    <div class="ai-camera-tips"><b id="ai-capture-step">Main photo</b><span id="ai-angle-guidance">Front view: keep the full object and a plain background in frame.</span></div>
+                                    <button id="ai-camera-close" type="button">Close camera</button>
+                                </div>
+                                <div id="ai-photo-frame" class="ai-photo-frame"><img id="ai-photo-preview" alt="Main photo selected for AI 3D generation" hidden><span id="ai-photo-empty">Open camera or upload an image. Use a plain background, steady framing, and even light.</span></div>
+                                <div id="ai-image-gallery" class="ai-image-gallery"><p class="scanner-empty">No images selected. One main view is required.</p></div>
+                                <div id="ai-quality-warning" class="ai-quality-warning" hidden>
+                                    <p id="ai-quality-text"></p>
+                                    <div><button id="ai-quality-use" type="button">Use anyway</button><button id="ai-quality-retake" type="button">Retake</button></div>
+                                </div>
+                                <div class="ai-calibration-panel">
+                                    <label>Optional scale calibration<select id="ai-calibration-method"><option value="none">No reference ? relative units</option><option value="known_dimension">Known object dimension</option><option value="card">Standard card in image</option><option value="a4">A4 sheet in image</option><option value="aruco">ArUco marker in image</option></select></label>
+                                    <div id="ai-known-calibration" class="ai-calibration-fields" hidden>
+                                        <label>Known size<input id="ai-known-value" type="number" min="0.01" step="any" value="25"></label>
+                                        <label>Unit<select id="ai-known-unit"><option value="mm">mm</option><option value="cm" selected>cm</option><option value="m">m</option></select></label>
+                                        <label>Which model axis?<select id="ai-calibration-axis"><option value="x">X ? length</option><option value="z">Z ? height</option><option value="y">Y ? width / depth</option></select></label>
+                                    </div>
+                                    <div id="ai-reference-calibration" class="ai-calibration-fields" hidden>
+                                        <label>Reference edge<select id="ai-reference-edge"><option value="long">Long edge</option><option value="short">Short edge</option></select></label>
+                                        <label>Model axis<select id="ai-reference-axis"><option value="x">X ? length</option><option value="z">Z ? height</option><option value="y">Y ? width / depth</option></select></label>
+                                    </div>
+                                    <div id="ai-aruco-calibration" class="ai-calibration-fields" hidden>
+                                        <label>Marker side (mm)<input id="ai-marker-size" type="number" min="10" max="500" step="1" value="50"></label>
+                                        <label>Model axis<select id="ai-aruco-axis"><option value="x">X ? length</option><option value="z">Z ? height</option><option value="y">Y ? width / depth</option></select></label>
+                                        <a id="ai-marker-download" href="#">Download printable ID 0 marker</a>
+                                    </div>
+                                    <small>Calibration uses one estimated model axis and visible image reference. It improves scale but does not make AI geometry exact.</small>
+                                </div>
+                                <div id="ai-cutout-section" class="ai-cutout-section" hidden>
+                                    <b>BACKGROUND-REMOVED PREVIEW</b>
+                                    <div id="ai-cutout-gallery" class="ai-image-gallery"></div>
+                                </div>
+                                <div class="ai-generate-row">
+                                    <button id="ai-prepare" type="button" disabled>Remove background &amp; preview</button>
+                                    <button id="ai-generate" type="button" hidden>Generate 3D model</button>
+                                    <button id="ai-cancel-generation" type="button" hidden>Cancel generation</button>
+                                    <button id="ai-remove-model" type="button" hidden>Remove generated model</button>
+                                </div>
+                                <div id="ai-progress" class="ai-progress" hidden>
+                                    <div><span id="ai-progress-stage">Uploading images?</span><b id="ai-progress-value">0%</b></div>
+                                    <progress id="ai-progress-bar" max="100" value="0"></progress>
+                                </div>
+                                <p id="ai-message" class="ai-message" role="status" aria-live="polite">Open the camera or upload JPG, PNG, or WEBP images. One main image is required.</p>
+                                <p class="ai-privacy-note">When you click Generate, the background-removed images are sent securely to Meshy. Meshy accepts up to four views; the API key stays on this backend.</p>
+                            </div>
+                            <section id="ai-results" class="ai-results glass" hidden aria-live="polite">
+                                <div class="scanner-gallery-heading"><b>AI MODEL ESTIMATES</b><span id="ai-calibration-status">UNCALIBRATED ? RELATIVE UNITS</span></div>
+                                <div id="ai-measurements" class="scanner-measurements"></div>
+                                <p id="ai-measurement-note">Single-image estimates are approximate and are not precise physical measurements. Volume is shown only when the mesh is closed.</p>
+                                <label class="scanner-unit-label">Display units<select id="ai-units"><option value="ru">Relative units</option><option value="mm" disabled>Millimetres</option><option value="cm" disabled>Centimetres</option><option value="m" disabled>Metres</option></select></label>
+                                <div class="ai-results-actions">
+                                    <a id="ai-download-model" class="scanner-download" download="vectorflow-ai-model.glb">Download GLB model</a>
+                                    <button id="ai-wireframe" type="button">Wireframe mode</button>
+                                    <button id="ai-reset-view" type="button">Reset view</button>
+                                    <button id="ai-remove-model-result" type="button">Remove model</button>
+                                </div>
+                            </section>
+                        </div>
+                    </section>
+                    <div class="scanner-intro">
+                        <div><div class="eyebrow">LOCAL PHOTOGRAMMETRY WORKSPACE</div><h3>3D Object Scanner</h3><p>Keep the object still and move around it, capturing 30–50 overlapping views. Add a printed ArUco marker of known size for calibrated real-world measurements.</p></div>
+                        <span class="scanner-local-badge"><i></i>Multi-view scans stay local</span>
+                    </div>
+                    <div class="scanner-grid">
+                        <div class="scanner-controls glass">
+                            <div class="scanner-button-row"><button id="scanner-new" type="button">Start new scan</button><button id="scanner-view-reset" type="button">Reset camera</button><button id="scanner-view-fullscreen" type="button">Fullscreen viewer</button><button id="scanner-camera-open" type="button">Open camera</button><button id="scanner-upload-open" type="button">Upload multiple images</button></div>
+                            <input id="scanner-file-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+                            <div id="scanner-camera-box" class="scanner-camera-box" hidden>
+                                <video id="scanner-video" autoplay playsinline muted></video>
+                                <div class="scanner-camera-actions"><button id="scanner-camera-switch" type="button">Switch front / rear</button><button id="scanner-capture" type="button">Capture photo</button><button id="scanner-camera-close" type="button">Close camera</button></div>
+                            </div>
+                            <div class="scanner-guidance"><div><span id="scanner-view-count">VIEW 1 OF 10</span><b id="scanner-view-title">Front view</b><p id="scanner-view-note">Keep the object centered and include the calibration marker.</p></div><div><button id="scanner-guide-prev" type="button" aria-label="Previous capture guidance">‹</button><button id="scanner-guide-next" type="button" aria-label="Next capture guidance">›</button></div></div>
+                            <div class="scanner-capture-status"><span><b id="scanner-image-count">0</b> images captured</span><span id="scanner-count-warning">Aim for 30–50 overlapping images.</span></div>
+                            <div class="scanner-gallery-heading"><b>CAPTURED IMAGES</b><button id="scanner-clear-images" type="button">Clear all</button></div>
+                            <div id="scanner-gallery" class="scanner-gallery"><p class="scanner-empty">Your images will appear here.</p></div>
+                            <div class="scanner-calibration">
+                                <div class="scanner-gallery-heading"><b>REAL-WORLD SCALE</b><button id="scanner-marker-download" type="button">Download marker</button></div>
+                                <p>Print the ArUco marker at 100% scale and place it beside the stationary object on the same plane. Keep it visible in several photos.</p>
+                                <label>Marker side length (mm)<input id="scanner-marker-size" type="number" min="10" max="500" step="1" value="50"></label>
+                            </div>
+                            <div class="scanner-button-row scanner-run-actions"><button id="scanner-start" type="button" disabled>Start 3D reconstruction</button><button id="scanner-cancel" type="button" hidden>Cancel scan</button></div>
+                            <div id="scanner-progress" class="scanner-progress" hidden><div><span id="scanner-progress-stage">Preparing images…</span><b id="scanner-progress-value">0%</b></div><progress id="scanner-progress-bar" max="100" value="0"></progress></div>
+                            <p id="scanner-message" class="scanner-message" role="status" aria-live="polite">Upload photos or capture a multi-angle set to begin.</p>
+                        </div>
+                        <section id="scanner-results" class="scanner-results glass" hidden aria-live="polite">
+                            <div class="scanner-gallery-heading"><b>RECONSTRUCTION RESULTS</b><span id="scanner-result-status"></span></div>
+                            <div class="scanner-measurements" id="scanner-measurements"></div>
+                            <div id="scanner-quality" class="scanner-quality"></div>
+                            <div class="scanner-button-row"><a id="scanner-download-model" class="scanner-download" download="vectorflow-scan.glb">Download GLB model</a><a id="scanner-download-report" class="scanner-download" download="vectorflow-measurements.json">Download measurement report</a><button id="scanner-wireframe" type="button">Wireframe mode</button></div>
+                            <label class="scanner-unit-label">Display units<select id="scanner-units"><option value="mm">Millimetres</option><option value="cm" selected>Centimetres</option><option value="m">Metres</option></select></label>
+                            <button id="scanner-another" type="button">Scan another object</button>
+                        </section>
+                    </div>
+                </div>
+                <div class="plot-card glass cross-section-card">
+                    <div class="plot-heading"><b>2D CROSS-SECTIONS</b><select id="plane">
+                            <option value="xy">XY plane
+                            </option>
+                            <option value="xz">XZ plane
+                            </option>
+                            <option value="yz">YZ plane
+                            </option></select>
+                    </div>
+                    <div id="plot2d">
+                    </div>
+                </div>
+            </section>
+            <section class="section examples-section" id="examples">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">START WITH A PRESET
+                        </div>
+                        <h2>Four classic solids
+                        </h2>
+                        <p>Load any example into the calculator and inspect its working derivation.
+                        </p>
+                    </div>
+                </div>
+                <div class="example-grid">
+                    <article class="example-card glass"><span class="example-number">01</span>
+                        <div class="mini-shape cylinder-shape">
+                        </div>
+                        <h3>Right cylinder
+                        </h3>
+                        <p>Radius 3 cm · height 5 cm
+                        </p>
+                        <div class="example-math">V = 45π ≈ 141.3717 cm³
+                        </div><button data-example="cylinder" class="load-example">Load example <span>→</span></button>
+                    </article>
+                    <article class="example-card glass"><span class="example-number">02</span>
+                        <div class="mini-shape sphere-shape">
+                        </div>
+                        <h3>Sphere
+                        </h3>
+                        <p>Radius 3 cm
+                        </p>
+                        <div class="example-math">V = 36π ≈ 113.0973 cm³
+                        </div><button data-example="sphere" class="load-example">Load example <span>→</span></button>
+                    </article>
+                    <article class="example-card glass"><span class="example-number">03</span>
+                        <div class="mini-shape cone-shape">
+                        </div>
+                        <h3>Right cone
+                        </h3>
+                        <p>Radius 3 cm · height 5 cm
+                        </p>
+                        <div class="example-math">V = 15π ≈ 47.1239 cm³
+                        </div><button data-example="cone" class="load-example">Load example <span>→</span></button>
+                    </article>
+                    <article class="example-card glass"><span class="example-number">04</span>
+                        <div class="mini-shape paraboloid-shape">
+                        </div>
+                        <h3>Paraboloid cap
+                        </h3>
+                        <p>z = r² · bounded by z = 4
+                        </p>
+                        <div class="example-math">V = 8π ≈ 25.1327 cm³
+                        </div><button data-example="paraboloid" class="load-example">Load example <span>→</span></button>
+                    </article>
+                </div>
+            </section>
+            <section class="formula-section">
+                <div>
+                    <div class="eyebrow">THE MATHEMATICS
+                    </div>
+                    <h2>One region. Three coordinate systems.
+                    </h2>
+                    <p>Choose the coordinate system that matches the geometry. The Jacobian converts the differential volume element so the integral measures actual space.
+                    </p>
+                </div>
+                <div class="formula-grid">
+                    <div class="formula-card"><span>CARTESIAN</span><b>∭<sub>R</sub> 1 dz dy dx</b><small>dV = dx dy dz</small>
+                    </div>
+                    <div class="formula-card active"><span>CYLINDRICAL</span><b>∭<sub>R</sub> r dz dr dθ</b><small>dV = r dz dr dθ</small>
+                    </div>
+                    <div class="formula-card"><span>SPHERICAL</span><b>∭<sub>R</sub> ρ² sin φ dρ dφ dθ</b><small>dV = ρ² sin φ dρ dφ dθ</small>
+                    </div>
+                </div>
+            </section>
+            <section class="section about-section" id="about">
+                <div class="about-copy">
+                    <div class="eyebrow">ABOUT THE PROJECT
+                    </div>
+                    <h2>Calculus you can see.
+                    </h2>
+                    <p>Triple integration is used to calculate volumes of three-dimensional regions. VECTORFLOW 3D combines mathematical computation with interactive visualization to help students understand how integration limits define a solid and how its volume is accumulated.
+                    </p>
+                    <div class="about-columns">
+                        <div>
+                            <h3>Objectives
+                            </h3>
+                            <ul>
+                                <li>Calculate volumes numerically
+                                </li>
+                                <li>Visualize bounded 3D regions
+                                </li>
+                                <li>Show integration limits and steps
+                                </li>
+                                <li>Build intuition for multivariable calculus
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3>Applications
+                            </h3>
+                            <ul>
+                                <li>Engineering and construction
+                                </li>
+                                <li>Tank and container capacity
+                                </li>
+                                <li>Manufacturing and modeling
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-card glass">
+                    <div class="eyebrow">PROJECT TEAM
+                    </div>
+                    <h3>Multivariable Calculus
+                    </h3>
+                    <p>Software-based interactive application
+                    </p>
+                    <div class="member"><span>MA</span>
+                        <div><b>Muhammad Usman Ali</b><small>F25BSE040</small>
+                        </div>
+                    </div>
+                    <div class="member"><span>WT</span>
+                        <div><b>Syed Wasi Termizi</b><small>F25BSE045</small>
+                        </div>
+                    </div>
+                    <div class="team-foot">Selected bounded regions · Browser-based computing
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer><a class="brand" href="#home"><span class="brand-mark">∭</span><span>VECTORFLOW <b>3D</b></span></a><span>Built for understanding volume, one differential at a time.</span><a href="#home">Back to top ↑</a>
+        </footer><script type="module" src="js/main.js"></script><script type="module" src="js/swimming-pool.js"></script><script type="module" src="js/scanner.js"></script>
+    </body>
+</html>

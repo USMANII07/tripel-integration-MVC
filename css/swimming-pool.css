@@ -1,0 +1,431 @@
+/* Swimming pool workspace and dimension controls. */
+.pool-section {
+    max-width: none;
+    width: 100%;
+    padding: 76px clamp(20px,5.5vw,88px);
+    background: linear-gradient(180deg,#0c1429aa,#080d201c);
+}
+.pool-section .section-heading {
+    max-width: 1500px;
+    margin: 0 auto 24px;
+    align-items: center;
+}
+.pool-live {
+    font: 10px var(--mono);
+    letter-spacing: .11em;
+    color: #9cebd9;
+    border: 1px solid #4d786f66;
+    padding: 10px 12px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+.pool-live i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #61e0c3;
+    margin-right: 8px;
+    box-shadow: 0 0 12px #61e0c3;
+}
+.pool-layout {
+    max-width: 1500px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(240px,300px) minmax(0,1fr);
+    gap: 16px;
+}
+.pool-controls {
+    padding: 21px;
+    height: max-content;
+}
+.pool-panel-title,.pool-math-heading>div {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+}
+.pool-panel-title h3,.pool-math-heading h3 {
+    margin: 0;
+    font-size: 14px;
+}
+.pool-panel-title p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+.pool-dimension {
+    margin-top: 19px;
+}
+.pool-dimension-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.pool-dimension-head label {
+    font-size: 11px;
+    color: #d8e0f7;
+}
+.pool-dimension-head output {
+    font: 12px var(--mono);
+    color: #71d9e7;
+}
+.pool-dimension input[type=number] {
+    width: 82px;
+    margin: 0;
+    padding: 7px 8px;
+    text-align: right;
+    font: 11px var(--mono);
+}
+.pool-dimension input[type=range] {
+    padding: 0;
+    margin: 12px 0 0;
+    accent-color: #58cddd;
+    height: 4px;
+}
+.pool-image-reference {
+    margin-top: 20px;
+    padding: 13px;
+    border: 1px solid #354263;
+    border-radius: 7px;
+    background: linear-gradient(145deg,#141d35,#0c1427);
+}
+.pool-image-heading h3 { margin: 0; color: #e4eaff; font-size: 12px; }
+.pool-image-heading p,.pool-image-message { margin: 6px 0 0; color: #94a2c2; font-size: 9px; line-height: 1.6; }
+.pool-image-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.pool-image-actions button,.pool-image-controls>button {
+    border: 1px solid #3d4a69;
+    background: #17213b;
+    color: #c9d5ef;
+    border-radius: 5px;
+    padding: 7px 8px;
+    font: 9px var(--sans);
+    cursor: pointer;
+}
+.pool-image-actions button:hover,.pool-image-controls>button:hover { border-color: #63c7d2; color: white; }
+.pool-image-actions button:disabled,.pool-image-controls>button:disabled { opacity: .45; cursor: not-allowed; }
+.pool-camera-panel { margin-top: 10px; }
+.pool-camera-panel[hidden] { display: none; }
+.pool-camera-panel video { width: 100%; max-height: 190px; display: block; background: #050a14; border-radius: 5px; object-fit: cover; }
+.pool-image-message { min-height: 28px; }
+.pool-image-preview-row { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
+.pool-image-preview-row>img { width: 70px; height: 52px; object-fit: contain; border: 1px solid #354263; border-radius: 4px; background: #080d20; }
+.pool-image-preview-row>img[hidden] { display: none; }
+.pool-image-toggle { display: flex; align-items: center; gap: 5px; color: #b6c3df; font-size: 9px; }
+.pool-image-toggle input { width: auto; margin: 0; accent-color: #58cddd; }
+.pool-image-controls { display: grid; gap: 10px; margin-top: 12px; }
+.pool-image-controls label { color: #aebbd7; font-size: 9px; }
+.pool-image-controls input[type=range] { display: block; height: 4px; margin-top: 7px; padding: 0; accent-color: #58cddd; }
+.pool-image-controls>button { justify-self: start; }
+.pool-presets,.pool-compare {
+    border-top: 1px solid #ffffff14;
+    margin-top: 19px;
+    padding-top: 15px;
+}
+.pool-presets>b,.pool-compare>b {
+    font: 9px var(--mono);
+    color: #8f9dbd;
+    letter-spacing: .1em;
+}
+.pool-specifications {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid #303a5a;
+    border-radius: 6px;
+    background: #0b1124;
+}
+.pool-specifications[hidden] { display: none; }
+.pool-specifications h4 { margin: 0 0 10px; color: #d3dcf6; font-size: 11px; }
+.pool-specifications table { width: 100%; border-collapse: collapse; color: #9ba6c6; font-size: 9px; line-height: 1.5; }
+.pool-specifications th,.pool-specifications td { padding: 6px 4px; border-top: 1px solid #ffffff12; text-align: left; vertical-align: top; }
+.pool-specifications thead th { color: #7ce5cf; font-weight: 600; }
+.pool-specifications tbody th { color: #c3cce5; white-space: nowrap; font-weight: 600; }
+.pool-presets>div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 10px;
+}
+.pool-presets button,.pool-view-tools button,.pool-buttons button {
+    border: 1px solid #34405f;
+    background: #141d35;
+    color: #bac7e4;
+    border-radius: 5px;
+    padding: 8px 7px;
+    font: 9px var(--sans);
+    cursor: pointer;
+}
+.pool-presets button:hover,.pool-view-tools button:hover,.pool-buttons button:hover {
+    border-color: #55b9ce;
+    color: white;
+}
+.pool-view-tools {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 6px;
+    margin-top: 14px;
+}
+.pool-mode-tools {
+    margin-top: 15px;
+    padding: 12px;
+    border: 1px solid #303b58;
+    background: #0c1427;
+    border-radius: 6px;
+}
+.pool-mode-tools label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #c2cee8;
+    font-size: 10px;
+}
+.pool-mode-tools input[type=checkbox] {
+    width: auto;
+    margin: 0;
+    accent-color: #59cad6;
+}
+.pool-mode-tools select {
+    margin-top: 10px;
+}
+.pool-mode-tools input[type=range] {
+    padding: 0;
+    margin-top: 10px;
+    accent-color: #58cddd;
+}
+.pool-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 9px;
+}
+.pool-buttons button {
+    font-size: 8px;
+}
+.pool-compare-result {
+    font-size: 10px;
+    color: #aab7d3;
+    line-height: 1.8;
+    margin-top: 9px;
+    min-height: 38px;
+}
+/* Three-dimensional scene and live mathematical results. */
+.pool-visual-column {
+    min-width: 0;
+}
+.pool-stage {
+    height: min(68vh,720px);
+    min-height: 460px;
+    position: relative;
+    overflow: hidden;
+    background: #080e20;
+    border-color: #344263;
+    box-shadow: 0 24px 75px #02051566,inset 0 0 90px #20465b20;
+}
+#pool-canvas {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    cursor: grab;
+}
+#pool-canvas:active {
+    cursor: grabbing;
+}
+#pool-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.pool-stage-tag {
+    position: absolute;
+    top: 17px;
+    left: 18px;
+    display: grid;
+    gap: 6px;
+    padding: 11px 13px;
+    background: #0b1425ce;
+    border: 1px solid #66799850;
+    border-radius: 5px;
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+}
+.pool-stage-tag span {
+    font: 8px var(--mono);
+    letter-spacing: .11em;
+    color: #90a5c2;
+}
+.pool-stage-tag b {
+    font: 17px var(--mono);
+    color: #75e2e6;
+}
+.pool-stage-hint {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    color: #8293b2;
+    background: #091123bd;
+    padding: 7px 9px;
+    border-radius: 4px;
+    font-size: 9px;
+    pointer-events: none;
+}
+.pool-stats {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+.pool-stats>div {
+    padding: 12px 10px;
+    border: 1px solid #293552;
+    background: #11192de8;
+    border-radius: 6px;
+    min-width: 0;
+}
+.pool-stats span {
+    display: block;
+    color: #8190b1;
+    font: 8px var(--mono);
+    letter-spacing: .09em;
+}
+.pool-stats b {
+    display: block;
+    color: #e1e9fa;
+    font: 12px var(--mono);
+    margin-top: 7px;
+    white-space: nowrap;
+}
+.pool-stats .pool-stat-volume {
+    background: linear-gradient(120deg,#15364a,#142c41);
+    border-color: #3c8290;
+}
+.pool-stats .pool-stat-volume b {
+    font-size: 15px;
+    color: #75e2e6;
+}
+.pool-math {
+    margin-top: 10px;
+    padding: 17px 19px;
+}
+.pool-math-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.pool-math-heading>span {
+    font: 10px var(--mono);
+    color: #82d6d5;
+}
+.pool-equation {
+    margin-top: 14px;
+    border-top: 1px solid #ffffff12;
+    padding-top: 11px;
+    display: grid;
+    gap: 7px;
+    color: #c5d1e9;
+    font: 11px var(--mono);
+    overflow-x: auto;
+}
+.pool-equation .pool-final {
+    color: #71e1ca;
+    font-size: 14px;
+    font-weight: 700;
+}
+.pool-slice {
+    opacity: .48;
+    transparent: true;
+}
+.pool-section:fullscreen {
+    overflow: auto;
+    background: #080d20;
+    padding: 20px;
+}
+.pool-stage:fullscreen {
+    height: 90vh;
+}
+/* Tablet and mobile layouts. */
+@media(max-width:1100px) {
+    .pool-layout {
+        grid-template-columns: 250px minmax(0,1fr);
+    }
+    .pool-stats {
+        grid-template-columns: repeat(3,1fr);
+    }
+}
+@media(max-width:760px) {
+    /* Swimming pool workspace and dimension controls. */
+.pool-section {
+        padding: 55px 14px;
+    }
+    .pool-section .section-heading {
+        display: block;
+    }
+    .pool-live {
+        display: inline-block;
+        margin-top: 14px;
+    }
+    .pool-layout {
+        grid-template-columns: 1fr;
+    }
+    .pool-controls {
+        order: 2;
+    }
+    /* Three-dimensional scene and live mathematical results. */
+.pool-visual-column {
+        order: 1;
+    }
+    .pool-stage {
+        height: 58vh;
+        min-height: 390px;
+    }
+    .pool-stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+    .pool-equation {
+        font-size: 9px;
+    }
+}
+/* Guided demonstration and presentation mode. */
+.pool-demo {
+    border-top: 1px solid #ffffff14;
+    margin-top: 14px;
+    padding-top: 13px;
+}
+.pool-demo button {
+    border: 1px solid #3c586f;
+    background: #122638;
+    color: #c9e7ed;
+    padding: 7px 9px;
+    border-radius: 4px;
+    font-size: 9px;
+    cursor: pointer;
+}
+.pool-demo>#pool-demo-start {
+    width: 100%;
+    font-weight: 700;
+    color: #71e1ca;
+}
+.pool-demo>div:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    margin-top: 8px;
+}
+.pool-demo span {
+    font: 9px var(--mono);
+    color: #9cb8c8;
+}
+.pool-demo p {
+    margin: 8px 0 0;
+    color: #9fb2cb;
+    font-size: 9px;
+    line-height: 1.6;
+}
+.pool-presentation .pool-layout {
+    grid-template-columns: minmax(220px,260px) minmax(0,1fr);
+}
+.pool-presentation .pool-stage {
+    height: 76vh;
+}
+.pool-presentation .pool-stage-tag b {
+    font-size: 24px;
+}

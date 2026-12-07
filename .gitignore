@@ -1,0 +1,21 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and temporary files
+*.swp
+*.swo
+*~
+
+# Local photogrammetry uploads and generated models
+backend/.scanner-data/
+backend/__pycache__/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local provider secrets
+.env
+.env.*
+!.env.example
